@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rialo Run Game</title>
+  <style>
+    body { margin: 0; background: #f5f5f5; overflow: hidden; }
+    canvas { display: block; margin: auto; background: white; border: 2px solid #000; }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="200"></canvas>
+
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // Load Rialo logo
+  const logo = new Image();
+  logo.src = "Screenshot 2025-10-01 135805.png"; // <-- make sure the logo is in same folder
+
+  let player = { x: 50, y: 150, w: 30, h: 30, dy: 0, jump: false };
+  let gravity = 0.6;
+  let ground = 150;
+  let obstacles = [];
+  let score = 0;
+
+  function drawPlayer() {
+    ctx.fillStyle = "blue"; 
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+  }
+
+  function updatePlayer() {
+    if (player.jump) {
+      player.dy = -12;
+      player.jump = false;
+    }
+    player.y += player.dy;
+    player.dy += gravity;
+
+    if (player.y > ground) {
+      player.y = ground;
+      player.dy = 0;
+    }
+  }
+
+  function spawnObstacle() {
+    obstacles.push({ x: 800, y: ground - 40, w: 40, h: 40 });
+  }
+
+  function drawObstacles() {
+    obstacles.forEach(o => {
+      ctx.drawImage(logo, o.x, o.y, o.w, o.h);
+    });
+  }
+
+  function updateObstacles() {
+    obstacles.forEach(o => o.x -= 5);
+    obstacles = obstacles.filter(o => o.x + o.w > 0);
+  }
+
+  function checkCollision() {
+    for (let o of obstacles) {
+      if (
+        player.x < o.x + o.w &&
+        player.x + player.w > o.x &&
+        player.y < o.y + o.h &&
+        player.y + player.h > o.y
+      ) {
+        alert("Game Over! Score: " + score);
+        document.location.reload();
+      }
+    }
+  }
+
+  function drawScore() {
+    ctx.fillStyle = "black";
+    ctx.font = "16px Arial";
+    ctx.fillText("Score: " + score, 10, 20);
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && player.y === ground) player.jump = true;
+  });
+
+  setInterval(spawnObstacle, 2000);
+
+  function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    updatePlayer();
+    updateObstacles();
+    checkCollision();
+    drawPlayer();
+    drawObstacles();
+    drawScore();
+    score++;
+    requestAnimationFrame(gameLoop);
+  }
+
+  gameLoop();
+</script>
+</body>
+</html>
